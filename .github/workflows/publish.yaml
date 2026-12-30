@@ -3,13 +3,20 @@ name: Publish
 on:
   push:
     tags:
-    paths: "/Cargo.toml"
+      - "**"
 
 jobs:
   Publish:
-    if: github.repository_owner == 'Traverse-Research'
+    if: github.repository_owner == 'rust-mobile'
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - name: Publish
-        run: cargo publish --token ${{ secrets.cratesio_token }}
+      - uses: actions/checkout@v7
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
